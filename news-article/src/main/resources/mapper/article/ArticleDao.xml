@@ -7,14 +7,14 @@
     <resultMap type="com.news.article.entity.ArticleEntity" id="articleMap">
         <result property="articleId" column="article_id"/>
         <result property="title" column="title"/>
-        <result property="author" column="author"/>
+        <result property="authorId" column="author_id"/>
         <result property="tag" column="tag"/>
         <result property="content" column="content"/>
-        <result property="readNums" column="read_nums"/>
+        <result property="readCount" column="read_count"/>
         <result property="isAudit" column="is_audit"/>
         <result property="userId" column="user_id"/>
         <result property="createTime" column="create_time"/>
-        <result property="modifyTime" column="modify_time"/>
+        <result property="publishTime" column="publish_time"/>
     </resultMap>
 
 

@@ -1,5 +1,6 @@
 package com.news.article.service.impl;
 
+import org.apache.commons.lang.StringUtils;
 import org.springframework.stereotype.Service;
 import java.util.Map;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -18,9 +19,11 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleDao, ArticleEntity> i
 
     @Override
     public PageUtils queryPage(Map<String, Object> params) {
+        String title = (String) params.get("title");
         IPage<ArticleEntity> page = this.page(
                 new Query<ArticleEntity>().getPage(params),
                 new QueryWrapper<ArticleEntity>()
+                        .like(StringUtils.isNotBlank(title),"title",title)
         );
 
         return new PageUtils(page);

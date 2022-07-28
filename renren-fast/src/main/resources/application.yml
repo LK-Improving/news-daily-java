@@ -7,7 +7,7 @@ server:
   port: 8082
   connection-timeout: 5000ms
   servlet:
-    context-path: /api
+    context-path: /renren-fast
 
 spring:
   # 环境 dev|test|prod
@@ -39,6 +39,12 @@ spring:
     throw-exception-if-no-handler-found: true
     pathmatch:
       matching-strategy: ANT_PATH_MATCHER
+  application:
+    name: renren-fast
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 127.0.0.1:8848
 #  resources:
 #    add-mappings: false
 

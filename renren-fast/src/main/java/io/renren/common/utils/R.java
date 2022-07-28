@@ -105,17 +105,7 @@ public class R extends HashMap<String, Object> {
     }
 
     public R put(String key, Object value) {
-        Map<String, Object> data = new HashMap<>();
-        if (key.equals("code") || key.equals("msg")){
-            super.put(key, value);
-            return this;
-        }
-        if (this.get("data") != null) {
-            data.putAll((Map<String, Object>) super.get("data"));
-        }
-        data.put(key, value);
-        super.put("data", data);
-//		super.put(key, value);
+		super.put(key, value);
         return this;
     }
 }

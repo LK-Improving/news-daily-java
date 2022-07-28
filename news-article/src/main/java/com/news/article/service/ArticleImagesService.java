@@ -1,0 +1,20 @@
+package com.news.article.service;
+
+import com.baomidou.mybatisplus.extension.service.IService;
+import com.news.common.utils.PageUtils;
+import com.news.article.entity.ArticleImagesEntity;
+
+import java.util.Map;
+
+/**
+ * 文章封面
+ *
+ * @author lk
+ * @email 18569641151@163.com
+ * @date 2022-07-27 17:32:20
+ */
+public interface ArticleImagesService extends IService<ArticleImagesEntity> {
+
+    PageUtils queryPage(Map<String, Object> params);
+}
+

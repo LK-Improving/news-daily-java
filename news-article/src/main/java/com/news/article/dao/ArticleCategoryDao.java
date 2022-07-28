@@ -9,7 +9,7 @@ import org.apache.ibatis.annotations.Mapper;
  * 
  * @author lk
  * @email 18569641151@163.com
- * @date 2022-06-17 22:14:34
+ * @date 2022-07-27 17:32:20
  */
 @Mapper
 public interface ArticleCategoryDao extends BaseMapper<ArticleCategoryEntity> {

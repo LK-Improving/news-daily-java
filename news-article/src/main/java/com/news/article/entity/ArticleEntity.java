@@ -12,7 +12,7 @@ import lombok.Data;
  * 
  * @author lk
  * @email 18569641151@163.com
- * @date 2022-06-17 22:14:34
+ * @date 2022-07-27 17:32:20
  */
 @Data
 @TableName("article")
@@ -29,9 +29,9 @@ public class ArticleEntity implements Serializable {
 	 */
 	private String title;
 	/**
-	 * 作者
+	 * 作者ID
 	 */
-	private Long author;
+	private Long authorId;
 	/**
 	 * 标签
 	 */
@@ -43,7 +43,7 @@ public class ArticleEntity implements Serializable {
 	/**
 	 * 阅读数量
 	 */
-	private Long readNums;
+	private Long readCount;
 	/**
 	 * 是否审核，0审核中，1审核通过，2审核不通过
 	 */
@@ -57,8 +57,8 @@ public class ArticleEntity implements Serializable {
 	 */
 	private Date createTime;
 	/**
-	 * 修改时间
+	 * 发布时间
 	 */
-	private Date modifyTime;
+	private Date publishTime;
 
 }
