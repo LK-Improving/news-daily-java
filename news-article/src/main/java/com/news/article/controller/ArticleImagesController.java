@@ -26,7 +26,7 @@ import com.news.common.utils.R;
  * @date 2022-07-27 17:32:20
  */
 @RestController
-@RequestMapping("article/articleimages")
+@RequestMapping("article/images")
 public class ArticleImagesController {
     @Autowired
     private ArticleImagesService articleImagesService;
