@@ -1,10 +1,14 @@
 package com.news.article.entity;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 
 import java.io.Serializable;
 import java.util.Date;
+import java.util.List;
+import java.util.Map;
+
 import lombok.Data;
 
 /**
@@ -61,4 +65,21 @@ public class ArticleEntity implements Serializable {
 	 */
 	private Date publishTime;
 
+	/**
+	 * 用户信息
+	 */
+	@TableField(exist = false)
+	private Map<String,Object> user;
+
+	/**
+	 * 封面
+	 */
+	@TableField(exist = false)
+	private List<ArticleImagesEntity> coverList;
+
+	/**
+	 * 分类名
+	 */
+	@TableField(exist = false)
+	private String catName;
 }

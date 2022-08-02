@@ -27,7 +27,7 @@ public class ArticleCategoryValueEntity implements Serializable {
 	/**
 	 * 文章id
 	 */
-	private String articleId;
+	private Long articleId;
 	/**
 	 * 类别id
 	 */

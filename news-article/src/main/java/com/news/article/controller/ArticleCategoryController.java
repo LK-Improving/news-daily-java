@@ -1,9 +1,11 @@
 package com.news.article.controller;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 
 //import org.apache.shiro.authz.annotation.RequiresPermissions;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -42,6 +44,18 @@ public class ArticleCategoryController {
         return R.ok().put("page", page);
     }
 
+    /**
+     * 查询所有分类
+     */
+    @RequestMapping("/select")
+//    @RequiresPermissions("article:articlecategory:list")
+    public R select(){
+        QueryWrapper<ArticleCategoryEntity> queryWrapper = new QueryWrapper<ArticleCategoryEntity>()
+                .eq("show_status",1);
+        List<ArticleCategoryEntity> categoryEntityList = articleCategoryService.getBaseMapper().selectList(null);
+
+        return R.ok().put("categoryList", categoryEntityList);
+    }
 
     /**
      * 信息
