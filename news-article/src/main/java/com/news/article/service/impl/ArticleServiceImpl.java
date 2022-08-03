@@ -1,6 +1,13 @@
 package com.news.article.service.impl;
 
+import com.news.article.entity.ArticleCategoryEntity;
+import com.news.article.entity.ArticleCategoryValueEntity;
+import com.news.article.entity.ArticleImagesEntity;
+import com.news.article.service.ArticleCategoryService;
+import com.news.article.service.ArticleCategoryValueService;
+import com.news.article.service.ArticleImagesService;
 import org.apache.commons.lang.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -19,20 +26,58 @@ import com.news.article.service.ArticleService;
 @Service("articleService")
 public class ArticleServiceImpl extends ServiceImpl<ArticleDao, ArticleEntity> implements ArticleService {
 
+    @Autowired
+    private ArticleCategoryValueService articleCategoryValueService;
+
+    @Autowired
+    private ArticleCategoryService articleCategoryService;
+
+    @Autowired
+    private ArticleImagesService articleImagesService;
+
     @Override
     public PageUtils queryPage(Map<String, Object> params) {
         String title = (String) params.get("title");
         String catId = (String) params.get("catId");
+        Integer isAudit = (Integer) params.get("isAudit");
         String sql = "SELECT article_id FROM article_category a_c,article_category_value a_v WHERE A_v.cat_id = " + catId.toString();
-        System.out.println(sql);
         IPage<ArticleEntity> page = this.page(
                 new Query<ArticleEntity>().getPage(params),
                 new QueryWrapper<ArticleEntity>()
                         .like(StringUtils.isNotBlank(title),"title",title)
+                        .eq(isAudit != null,"is_audit",isAudit)
                         .inSql(Integer.parseInt(catId) != 0,"article_id",sql)
         );
 
         return new PageUtils(page);
+    }
+
+    @Override
+    public PageUtils setOtherParams(PageUtils page) {
+        if (page.getList().size() <= 0){
+            return page;
+        }
+        for (int i = 0; i < page.getList().size(); i++) {
+            ArticleEntity article = (ArticleEntity) page.getList().get(i);
+            ArticleCategoryValueEntity articleCategoryValue = new ArticleCategoryValueEntity();
+            articleCategoryValue.setArticleId(article.getArticleId());
+            QueryWrapper<ArticleCategoryValueEntity> valueEntityQueryWrapper = new QueryWrapper<ArticleCategoryValueEntity>()
+                    .eq("article_id",article.getArticleId());
+            ArticleCategoryValueEntity articleCategoryValueEntity = articleCategoryValueService.getOne(valueEntityQueryWrapper);
+            ArticleCategoryEntity category = new ArticleCategoryEntity();
+            QueryWrapper<ArticleCategoryEntity> categoryEntityQueryWrapper = new QueryWrapper<ArticleCategoryEntity>()
+                    .eq("cat_id",articleCategoryValueEntity.getCatId())
+                    .eq("show_status",1);
+            ArticleCategoryEntity articleCategoryEntity = articleCategoryService.getOne(categoryEntityQueryWrapper);
+            article.setCatName(articleCategoryEntity.getCatName());
+            ArticleImagesEntity imagesEntity = new ArticleImagesEntity();
+            QueryWrapper<ArticleImagesEntity> imagesEntityQueryWrapper = new QueryWrapper<ArticleImagesEntity>()
+                    .eq("article_id",article.getArticleId());
+            List<ArticleImagesEntity> imagesEntityList = articleImagesService.list(imagesEntityQueryWrapper);
+            article.setCoverList(imagesEntityList);
+
+        }
+        return page;
     }
 
 }

@@ -41,14 +41,7 @@ public class ArticleController {
     @Autowired
     private ArticleService articleService;
 
-    @Autowired
-    private ArticleCategoryValueService articleCategoryValueService;
 
-    @Autowired
-    private ArticleCategoryService articleCategoryService;
-
-    @Autowired
-    private ArticleImagesService articleImagesService;
 
     @Autowired
     private RenrenFeignService renrenFeignService;
@@ -60,32 +53,29 @@ public class ArticleController {
     }
 
     /**
+     * 审核列表
+     */
+    @RequestMapping("/audit/list")
+//    @RequiresPermissions("article:article:list")
+    public R auditList(@RequestParam Map<String, Object> params){
+        params.put("isAudit",0);
+        PageUtils page = articleService.queryPage(params);
+
+        page = articleService.setOtherParams(page);
+
+        return R.ok().put("page", page);
+    }
+
+    /**
      * 列表
      */
     @RequestMapping("/list")
 //    @RequiresPermissions("article:article:list")
     public R list(@RequestParam Map<String, Object> params){
         PageUtils page = articleService.queryPage(params);
-        for (int i = 0; i < page.getList().size(); i++) {
-            ArticleEntity article = (ArticleEntity) page.getList().get(i);
-            ArticleCategoryValueEntity articleCategoryValue = new ArticleCategoryValueEntity();
-            articleCategoryValue.setArticleId(article.getArticleId());
-            QueryWrapper<ArticleCategoryValueEntity> valueEntityQueryWrapper = new QueryWrapper<ArticleCategoryValueEntity>()
-                    .eq("article_id",article.getArticleId());
-            ArticleCategoryValueEntity articleCategoryValueEntity = articleCategoryValueService.getOne(valueEntityQueryWrapper);
-            ArticleCategoryEntity category = new ArticleCategoryEntity();
-            QueryWrapper<ArticleCategoryEntity> categoryEntityQueryWrapper = new QueryWrapper<ArticleCategoryEntity>()
-                    .eq("cat_id",articleCategoryValueEntity.getCatId())
-                    .eq("show_status",1);
-            ArticleCategoryEntity articleCategoryEntity = articleCategoryService.getOne(categoryEntityQueryWrapper);
-            article.setCatName(articleCategoryEntity.getCatName());
-            ArticleImagesEntity imagesEntity = new ArticleImagesEntity();
-            QueryWrapper<ArticleImagesEntity> imagesEntityQueryWrapper = new QueryWrapper<ArticleImagesEntity>()
-                    .eq("article_id",article.getArticleId());
-            List<ArticleImagesEntity> imagesEntityList = articleImagesService.list(imagesEntityQueryWrapper);
-            article.setCoverList(imagesEntityList);
 
-        }
+        page = articleService.setOtherParams(page);
+
         return R.ok().put("page", page);
     }
 

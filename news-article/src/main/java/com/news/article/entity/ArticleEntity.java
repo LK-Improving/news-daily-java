@@ -1,5 +1,6 @@
 package com.news.article.entity;
 
+import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -8,8 +9,11 @@ import java.io.Serializable;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
+import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import lombok.Data;
+import org.springframework.boot.autoconfigure.AutoConfigureOrder;
 
 /**
  * 发布的文章
@@ -26,7 +30,7 @@ public class ArticleEntity implements Serializable {
 	/**
 	 * 文章ID
 	 */
-	@TableId
+	@TableId(type = IdType.ASSIGN_ID)
 	private Long articleId;
 	/**
 	 * 标题
