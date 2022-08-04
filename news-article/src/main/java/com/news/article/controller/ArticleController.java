@@ -41,7 +41,11 @@ public class ArticleController {
     @Autowired
     private ArticleService articleService;
 
+    @Autowired
+    private ArticleCategoryValueService articleCategoryValueService;
 
+    @Autowired
+    private ArticleCategoryService articleCategoryService;
 
     @Autowired
     private RenrenFeignService renrenFeignService;
@@ -79,6 +83,23 @@ public class ArticleController {
         return R.ok().put("page", page);
     }
 
+    /**
+     * 团表数据
+     */
+    @RequestMapping("/chart")
+//    @RequiresPermissions("article:article:list")
+    public R chart(){ 
+        List<ArticleCategoryEntity> categoryEntityList = articleCategoryService.list();
+        for (ArticleCategoryEntity category : categoryEntityList){
+            QueryWrapper<ArticleCategoryValueEntity> queryWrapper = new QueryWrapper<ArticleCategoryValueEntity>()
+                    .eq("cat_id",category.getCatId());
+            Integer count = articleCategoryValueService.getBaseMapper().selectCount(queryWrapper);
+            category.setCount(count);
+        }
+
+
+        return R.ok().put("category", categoryEntityList);
+    }
 
     /**
      * 信息

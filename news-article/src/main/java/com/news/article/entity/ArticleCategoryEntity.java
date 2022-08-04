@@ -1,5 +1,6 @@
 package com.news.article.entity;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 
@@ -40,5 +41,11 @@ public class ArticleCategoryEntity implements Serializable {
 	 * 修改时间
 	 */
 	private Date modifyTime;
+
+	/**
+	 * 数量
+	 */
+	@TableField(exist = false)
+	private Integer count;
 
 }
