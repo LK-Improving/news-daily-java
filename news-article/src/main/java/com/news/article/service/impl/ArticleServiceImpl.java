@@ -1,15 +1,16 @@
 package com.news.article.service.impl;
 
-import com.news.article.entity.ArticleCategoryEntity;
-import com.news.article.entity.ArticleCategoryValueEntity;
-import com.news.article.entity.ArticleImagesEntity;
+import com.news.article.entity.*;
+import com.news.article.feign.MemberFeignService;
 import com.news.article.service.ArticleCategoryService;
 import com.news.article.service.ArticleCategoryValueService;
 import com.news.article.service.ArticleImagesService;
+import com.news.common.utils.R;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -19,7 +20,6 @@ import com.news.common.utils.PageUtils;
 import com.news.common.utils.Query;
 
 import com.news.article.dao.ArticleDao;
-import com.news.article.entity.ArticleEntity;
 import com.news.article.service.ArticleService;
 
 
@@ -35,23 +35,26 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleDao, ArticleEntity> i
     @Autowired
     private ArticleImagesService articleImagesService;
 
+    @Autowired
+    private MemberFeignService memberFeignService;
+
     @Override
     public PageUtils queryPage(Map<String, Object> params) {
         String title = (String) params.get("title");
         String catId = (String) params.get("catId");
         Integer isAudit = (Integer) params.get("isAudit");
-        String sql = "SELECT article_id FROM article_category a_c,article_category_value a_v WHERE A_v.cat_id = " + catId.toString();
+        String sql = "SELECT article_id FROM article_category a_c,article_category_value a_v WHERE A_v.cat_id = " + catId;
         IPage<ArticleEntity> page = this.page(
                 new Query<ArticleEntity>().getPage(params),
                 new QueryWrapper<ArticleEntity>()
                         .like(StringUtils.isNotBlank(title),"title",title)
                         .eq(isAudit != null,"is_audit",isAudit)
-                        .inSql(Integer.parseInt(catId) != 0,"article_id",sql)
+                        .inSql(StringUtils.isNotBlank(catId) && !catId.equals("0") ,"article_id",sql)
         );
 
         return new PageUtils(page);
     }
-
+    // 添加参数
     @Override
     public PageUtils setOtherParams(PageUtils page) {
         if (page.getList().size() <= 0){
@@ -59,6 +62,7 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleDao, ArticleEntity> i
         }
         for (int i = 0; i < page.getList().size(); i++) {
             ArticleEntity article = (ArticleEntity) page.getList().get(i);
+            // 添加文章分类
             ArticleCategoryValueEntity articleCategoryValue = new ArticleCategoryValueEntity();
             articleCategoryValue.setArticleId(article.getArticleId());
             QueryWrapper<ArticleCategoryValueEntity> valueEntityQueryWrapper = new QueryWrapper<ArticleCategoryValueEntity>()
@@ -70,12 +74,14 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleDao, ArticleEntity> i
                     .eq("show_status",1);
             ArticleCategoryEntity articleCategoryEntity = articleCategoryService.getOne(categoryEntityQueryWrapper);
             article.setCatName(articleCategoryEntity.getCatName());
-            ArticleImagesEntity imagesEntity = new ArticleImagesEntity();
+            // 添加文章分娩
             QueryWrapper<ArticleImagesEntity> imagesEntityQueryWrapper = new QueryWrapper<ArticleImagesEntity>()
                     .eq("article_id",article.getArticleId());
             List<ArticleImagesEntity> imagesEntityList = articleImagesService.list(imagesEntityQueryWrapper);
             article.setCoverList(imagesEntityList);
-
+            // 添加会员信息
+            MemberEntity member =  memberFeignService.info(article.getAuthorId());
+            article.setMember(member);
         }
         return page;
     }

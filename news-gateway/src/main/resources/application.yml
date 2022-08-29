@@ -12,6 +12,7 @@ spring:
           predicates:
             - Query=url,qq
 
+        # 文章服务
         - id: article_route
           uri: lb://news-article
           predicates:
@@ -19,6 +20,15 @@ spring:
           filters:
             - RewritePath=/api/(?<segment>.*),/$\{segment}
 
+        # 会员服务
+        - id: member_route
+          uri: lb://news-member
+          predicates:
+            - Path=/api/member/**
+          filters:
+            - RewritePath=/api/(?<segment>.*),/$\{segment}
+
+        # 第三方服务
         - id: third_party_route
           uri: lb://news-third-party
           predicates:
@@ -26,6 +36,7 @@ spring:
           filters:
             - RewritePath=/api/thirdparty/(?<segment>.*),/$\{segment}
 
+        # 管理员服务
         - id: admin_route
           uri: lb://renren-fast
           predicates:

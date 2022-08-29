@@ -1,10 +1,10 @@
-package com.news.user;
+package com.news.member;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class NewsUserApplicationTests {
+class NewsMemberApplicationTests {
 
     @Test
     void contextLoads() {

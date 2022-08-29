@@ -47,15 +47,6 @@ public class ArticleController {
     @Autowired
     private ArticleCategoryService articleCategoryService;
 
-    @Autowired
-    private RenrenFeignService renrenFeignService;
-
-    @RequestMapping("/test")
-    public R test(){
-        R r = renrenFeignService.info();
-        return r;
-    }
-
     /**
      * 审核列表
      */

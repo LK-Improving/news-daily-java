@@ -1,15 +1,16 @@
-package com.news.user;
+package com.news.member;
 
+import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 
-@EnableDiscoveryClient
 @SpringBootApplication
-public class NewsUserApplication {
+@EnableDiscoveryClient
+public class NewsMemberApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(NewsUserApplication.class, args);
+        SpringApplication.run(NewsMemberApplication.class, args);
     }
 
 }

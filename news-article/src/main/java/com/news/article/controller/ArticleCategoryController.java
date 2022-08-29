@@ -1,8 +1,6 @@
 package com.news.article.controller;
 
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 //import org.apache.shiro.authz.annotation.RequiresPermissions;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -17,7 +15,6 @@ import com.news.article.entity.ArticleCategoryEntity;
 import com.news.article.service.ArticleCategoryService;
 import com.news.common.utils.PageUtils;
 import com.news.common.utils.R;
-
 
 
 /**
@@ -38,7 +35,7 @@ public class ArticleCategoryController {
      */
     @RequestMapping("/list")
 //    @RequiresPermissions("article:articlecategory:list")
-    public R list(@RequestParam Map<String, Object> params){
+    public R list(@RequestParam Map<String, Object> params) {
         PageUtils page = articleCategoryService.queryPage(params);
 
         return R.ok().put("page", page);
@@ -47,14 +44,12 @@ public class ArticleCategoryController {
     /**
      * 查询所有分类
      */
-    @RequestMapping("/select")
+    @RequestMapping("/all")
 //    @RequiresPermissions("article:articlecategory:list")
-    public R select(){
-        QueryWrapper<ArticleCategoryEntity> queryWrapper = new QueryWrapper<ArticleCategoryEntity>()
-                .eq("show_status",1);
-        List<ArticleCategoryEntity> categoryEntityList = articleCategoryService.getBaseMapper().selectList(null);
+    public R select() {
+        List<Map<String,Object>> categoryList = articleCategoryService.selectAll();
 
-        return R.ok().put("categoryList", categoryEntityList);
+        return R.ok().put("categoryList", categoryList);
     }
 
     /**
@@ -62,8 +57,8 @@ public class ArticleCategoryController {
      */
     @RequestMapping("/info/{catId}")
 //    @RequiresPermissions("article:articlecategory:info")
-    public R info(@PathVariable("catId") Integer catId){
-		ArticleCategoryEntity articleCategory = articleCategoryService.getById(catId);
+    public R info(@PathVariable("catId") Integer catId) {
+        ArticleCategoryEntity articleCategory = articleCategoryService.getById(catId);
 
         return R.ok().put("articleCategory", articleCategory);
     }
@@ -73,8 +68,8 @@ public class ArticleCategoryController {
      */
     @RequestMapping("/save")
 //    @RequiresPermissions("article:articlecategory:save")
-    public R save(@RequestBody ArticleCategoryEntity articleCategory){
-		articleCategoryService.save(articleCategory);
+    public R save(@RequestBody ArticleCategoryEntity articleCategory) {
+        articleCategoryService.save(articleCategory);
 
         return R.ok();
     }
@@ -84,8 +79,8 @@ public class ArticleCategoryController {
      */
     @RequestMapping("/update")
 //    @RequiresPermissions("article:articlecategory:update")
-    public R update(@RequestBody ArticleCategoryEntity articleCategory){
-		articleCategoryService.updateById(articleCategory);
+    public R update(@RequestBody ArticleCategoryEntity articleCategory) {
+        articleCategoryService.updateById(articleCategory);
 
         return R.ok();
     }
@@ -95,8 +90,8 @@ public class ArticleCategoryController {
      */
     @RequestMapping("/delete")
 //    @RequiresPermissions("article:articlecategory:delete")
-    public R delete(@RequestBody Integer[] catIds){
-		articleCategoryService.removeByIds(Arrays.asList(catIds));
+    public R delete(@RequestBody Integer[] catIds) {
+        articleCategoryService.removeByIds(Arrays.asList(catIds));
 
         return R.ok();
     }

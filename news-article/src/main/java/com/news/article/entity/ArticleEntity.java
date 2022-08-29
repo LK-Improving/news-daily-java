@@ -73,7 +73,7 @@ public class ArticleEntity implements Serializable {
 	 * 用户信息
 	 */
 	@TableField(exist = false)
-	private Map<String,Object> user;
+	private MemberEntity member;
 
 	/**
 	 * 封面

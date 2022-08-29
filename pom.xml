@@ -13,7 +13,7 @@
     <modules>
         <module>news-article</module>
         <module>news-common</module>
-        <module>news-user</module>
+        <module>news-member</module>
         <module>news-gateway</module>
         <module>renren-fast</module>
         <module>renren-generator</module>
