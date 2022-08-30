@@ -18,5 +18,11 @@ public interface ArticleService extends IService<ArticleEntity> {
     PageUtils queryPage(Map<String, Object> params);
 
     PageUtils setOtherParams(PageUtils page);
+
+    ArticleEntity setArticleCategory(ArticleEntity article);
+
+    ArticleEntity setArticleCoverList(ArticleEntity article);
+
+    ArticleEntity setMember(ArticleEntity article);
 }
 

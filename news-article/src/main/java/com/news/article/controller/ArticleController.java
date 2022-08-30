@@ -79,7 +79,7 @@ public class ArticleController {
      */
     @RequestMapping("/chart")
 //    @RequiresPermissions("article:article:list")
-    public R chart(){ 
+    public R chart(){
         List<ArticleCategoryEntity> categoryEntityList = articleCategoryService.list();
         for (ArticleCategoryEntity category : categoryEntityList){
             QueryWrapper<ArticleCategoryValueEntity> queryWrapper = new QueryWrapper<ArticleCategoryValueEntity>()
@@ -99,7 +99,9 @@ public class ArticleController {
 //    @RequiresPermissions("article:article:info")
     public R info(@PathVariable("articleId") Long articleId){
 		ArticleEntity article = articleService.getById(articleId);
-
+        article = articleService.setArticleCategory(article);
+        article = articleService.setArticleCoverList(article);
+        article = articleService.setMember(article);
         return R.ok().put("article", article);
     }
 

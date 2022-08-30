@@ -54,6 +54,7 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleDao, ArticleEntity> i
 
         return new PageUtils(page);
     }
+
     // 添加参数
     @Override
     public PageUtils setOtherParams(PageUtils page) {
@@ -62,28 +63,47 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleDao, ArticleEntity> i
         }
         for (int i = 0; i < page.getList().size(); i++) {
             ArticleEntity article = (ArticleEntity) page.getList().get(i);
-            // 添加文章分类
-            ArticleCategoryValueEntity articleCategoryValue = new ArticleCategoryValueEntity();
-            articleCategoryValue.setArticleId(article.getArticleId());
-            QueryWrapper<ArticleCategoryValueEntity> valueEntityQueryWrapper = new QueryWrapper<ArticleCategoryValueEntity>()
-                    .eq("article_id",article.getArticleId());
-            ArticleCategoryValueEntity articleCategoryValueEntity = articleCategoryValueService.getOne(valueEntityQueryWrapper);
-            ArticleCategoryEntity category = new ArticleCategoryEntity();
-            QueryWrapper<ArticleCategoryEntity> categoryEntityQueryWrapper = new QueryWrapper<ArticleCategoryEntity>()
-                    .eq("cat_id",articleCategoryValueEntity.getCatId())
-                    .eq("show_status",1);
-            ArticleCategoryEntity articleCategoryEntity = articleCategoryService.getOne(categoryEntityQueryWrapper);
-            article.setCatName(articleCategoryEntity.getCatName());
-            // 添加文章分娩
-            QueryWrapper<ArticleImagesEntity> imagesEntityQueryWrapper = new QueryWrapper<ArticleImagesEntity>()
-                    .eq("article_id",article.getArticleId());
-            List<ArticleImagesEntity> imagesEntityList = articleImagesService.list(imagesEntityQueryWrapper);
-            article.setCoverList(imagesEntityList);
-            // 添加会员信息
-            MemberEntity member =  memberFeignService.info(article.getAuthorId());
-            article.setMember(member);
+            // 设置文章分类
+            article = setArticleCategory(article);
+            // 设置文章封面
+            article = setArticleCoverList(article);
+            // 设置会员信息
+            article = setMember(article);
         }
         return page;
     }
 
+    // 设置文章分类
+    @Override
+    public ArticleEntity setArticleCategory(ArticleEntity article) {
+        ArticleCategoryValueEntity articleCategoryValue = new ArticleCategoryValueEntity();
+        articleCategoryValue.setArticleId(article.getArticleId());
+        QueryWrapper<ArticleCategoryValueEntity> valueEntityQueryWrapper = new QueryWrapper<ArticleCategoryValueEntity>()
+                .eq("article_id",article.getArticleId());
+        ArticleCategoryValueEntity articleCategoryValueEntity = articleCategoryValueService.getOne(valueEntityQueryWrapper);
+        ArticleCategoryEntity category = new ArticleCategoryEntity();
+        QueryWrapper<ArticleCategoryEntity> categoryEntityQueryWrapper = new QueryWrapper<ArticleCategoryEntity>()
+                .eq("cat_id",articleCategoryValueEntity.getCatId())
+                .eq("show_status",1);
+        ArticleCategoryEntity articleCategoryEntity = articleCategoryService.getOne(categoryEntityQueryWrapper);
+        article.setCatName(articleCategoryEntity.getCatName());
+        return article;
+    }
+    // 设置文章封面
+    @Override
+    public ArticleEntity setArticleCoverList(ArticleEntity article) {
+        QueryWrapper<ArticleImagesEntity> imagesEntityQueryWrapper = new QueryWrapper<ArticleImagesEntity>()
+                .eq("article_id",article.getArticleId());
+        List<ArticleImagesEntity> imagesEntityList = articleImagesService.list(imagesEntityQueryWrapper);
+        article.setCoverList(imagesEntityList);
+        return article;
+    }
+
+    // 设置会员信息
+    @Override
+    public ArticleEntity setMember(ArticleEntity article) {
+        MemberEntity member =  memberFeignService.info(article.getAuthorId());
+        article.setMember(member);
+        return article;
+    }
 }
