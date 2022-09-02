@@ -1,8 +1,10 @@
 package com.news.member.controller;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -29,6 +31,17 @@ import com.news.common.utils.R;
 public class MemberCollectionController {
     @Autowired
     private MemberCollectionService memberCollectionService;
+
+    /**
+     * 根据文章ID获取收藏数量
+     */
+    @RequestMapping("/count/{articleId}")
+    public Integer collectionCountByArticleId(@PathVariable("articleId") Long articleId){
+        QueryWrapper<MemberCollectionEntity> queryWrapper = new QueryWrapper<MemberCollectionEntity>()
+                .eq(articleId != null,"article_id",articleId);
+
+        return memberCollectionService.getBaseMapper().selectCount(queryWrapper);
+    }
 
     /**
      * 列表

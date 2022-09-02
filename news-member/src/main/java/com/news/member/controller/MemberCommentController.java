@@ -1,8 +1,12 @@
 package com.news.member.controller;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.news.member.entity.MemberEntity;
+import com.news.member.service.MemberService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -29,6 +33,34 @@ import com.news.common.utils.R;
 public class MemberCommentController {
     @Autowired
     private MemberCommentService memberCommentService;
+
+    @Autowired
+    private MemberService memberService;
+
+    /**
+     * 根据文章ID获取评论
+     */
+    @RequestMapping("/list/{articleId}")
+    public R commentLIstByArticleId(@PathVariable("articleId") Long articleId){
+        QueryWrapper<MemberCommentEntity> queryWrapper = new QueryWrapper<MemberCommentEntity>()
+                .eq(articleId != null,"article_id",articleId);
+        List<MemberCommentEntity> commentEntityList = memberCommentService.getBaseMapper().selectList(queryWrapper);
+        for (MemberCommentEntity memberComment: commentEntityList){
+            MemberEntity member = memberService.getById(memberComment.getMemberId());
+            memberComment.setMember(member);
+        }
+        return R.ok().put("commentEntityList",commentEntityList);
+    }
+    /**
+     * 根据文章ID获取评论数量
+     */
+    @RequestMapping("/count/{articleId}")
+    public Integer commentCountByArticleId(@PathVariable("articleId") Long articleId){
+        QueryWrapper<MemberCommentEntity> queryWrapper = new QueryWrapper<MemberCommentEntity>()
+                .eq(articleId != null,"article_id",articleId);
+
+        return memberCommentService.getBaseMapper().selectCount(queryWrapper);
+    }
 
     /**
      * 列表

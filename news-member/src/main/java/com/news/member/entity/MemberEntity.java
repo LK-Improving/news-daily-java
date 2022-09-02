@@ -1,9 +1,6 @@
 package com.news.member.entity;
 
-import com.baomidou.mybatisplus.annotation.FieldFill;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.annotation.*;
 
 import java.io.Serializable;
 import java.util.Date;
@@ -24,7 +21,7 @@ public class MemberEntity implements Serializable {
 	/**
 	 * 会员id
 	 */
-	@TableId
+	@TableId(type = IdType.ASSIGN_ID)
 	private Long memberId;
 	/**
 	 * 会员名

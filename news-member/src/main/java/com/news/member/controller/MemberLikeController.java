@@ -1,8 +1,11 @@
 package com.news.member.controller;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.news.member.entity.MemberCollectionEntity;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -29,6 +32,17 @@ import com.news.common.utils.R;
 public class MemberLikeController {
     @Autowired
     private MemberLikeService memberLikeService;
+
+    /**
+     * 根据文章ID获取点赞数量
+     */
+    @RequestMapping("/count/{articleId}")
+    public Integer likeCountByArticleId(@PathVariable("articleId") Long articleId){
+        QueryWrapper<MemberLikeEntity> queryWrapper = new QueryWrapper<MemberLikeEntity>()
+                .eq(articleId != null,"article_id",articleId);
+
+        return memberLikeService.getBaseMapper().selectCount(queryWrapper);
+    }
 
     /**
      * 列表

@@ -5,12 +5,11 @@ import com.news.article.feign.MemberFeignService;
 import com.news.article.service.ArticleCategoryService;
 import com.news.article.service.ArticleCategoryValueService;
 import com.news.article.service.ArticleImagesService;
-import com.news.common.utils.R;
+import com.news.article.entity.MemberEntity;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -63,12 +62,18 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleDao, ArticleEntity> i
         }
         for (int i = 0; i < page.getList().size(); i++) {
             ArticleEntity article = (ArticleEntity) page.getList().get(i);
-            // 设置文章分类
+            // 文章分类
             article = setArticleCategory(article);
-            // 设置文章封面
+            // 文章封面
             article = setArticleCoverList(article);
-            // 设置会员信息
+            // 会员信息
             article = setMember(article);
+            // 点赞数量
+            article.setLikeCount(memberFeignService.likeCountByArticleId(article.getArticleId()));
+            // 收藏数量
+            article.setCollectionCount(memberFeignService.collectionCountByArticleId(article.getArticleId()));
+            // 评论数量
+            article.setCommentCount(memberFeignService.commentCountByArticleId(article.getArticleId()));
         }
         return page;
     }

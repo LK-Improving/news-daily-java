@@ -1,5 +1,6 @@
 package com.news.member.entity;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 
@@ -41,4 +42,9 @@ public class MemberCommentEntity implements Serializable {
 	 */
 	private String content;
 
+	/**
+	 * 评论内容
+	 */
+	@TableField(exist = false)
+	private MemberEntity member;
 }

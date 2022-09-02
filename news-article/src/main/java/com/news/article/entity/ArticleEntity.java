@@ -8,12 +8,8 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import java.io.Serializable;
 import java.util.Date;
 import java.util.List;
-import java.util.Map;
-import java.util.UUID;
 
-import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import lombok.Data;
-import org.springframework.boot.autoconfigure.AutoConfigureOrder;
 
 /**
  * 发布的文章
@@ -86,4 +82,24 @@ public class ArticleEntity implements Serializable {
 	 */
 	@TableField(exist = false)
 	private String catName;
+	/**
+	 * 点赞数量
+	 */
+	@TableField(exist = false)
+	private Integer likeCount;
+	/**
+	 * 收藏数量
+	 */
+	@TableField(exist = false)
+	private Integer collectionCount;
+	/**
+	 * 评论数量
+	 */
+	@TableField(exist = false)
+	private Integer commentCount;
+	/**
+	 * 评论List
+	 */
+	@TableField(exist = false)
+	private List<MemberCommentEntity> commentList;
 }

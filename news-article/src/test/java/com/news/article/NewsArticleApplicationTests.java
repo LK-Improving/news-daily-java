@@ -3,7 +3,6 @@ package com.news.article;
 import com.news.article.entity.MemberEntity;
 import com.news.article.feign.MemberFeignService;
 import com.news.article.feign.RenrenFeignService;
-import com.news.common.utils.R;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

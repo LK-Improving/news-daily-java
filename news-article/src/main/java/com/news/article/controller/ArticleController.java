@@ -9,6 +9,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.news.article.entity.ArticleCategoryEntity;
 import com.news.article.entity.ArticleCategoryValueEntity;
 import com.news.article.entity.ArticleImagesEntity;
+import com.news.article.feign.MemberFeignService;
 import com.news.article.feign.RenrenFeignService;
 import com.news.article.service.ArticleCategoryService;
 import com.news.article.service.ArticleCategoryValueService;
@@ -46,6 +47,9 @@ public class ArticleController {
 
     @Autowired
     private ArticleCategoryService articleCategoryService;
+
+    @Autowired
+    private MemberFeignService memberFeignService;
 
     /**
      * 审核列表
@@ -99,9 +103,13 @@ public class ArticleController {
 //    @RequiresPermissions("article:article:info")
     public R info(@PathVariable("articleId") Long articleId){
 		ArticleEntity article = articleService.getById(articleId);
+        article = articleService.setMember(article);
         article = articleService.setArticleCategory(article);
         article = articleService.setArticleCoverList(article);
-        article = articleService.setMember(article);
+
+        article.setLikeCount(memberFeignService.likeCountByArticleId(article.getArticleId()));
+        article.setCollectionCount(memberFeignService.collectionCountByArticleId(article.getArticleId()));
+        article.setCommentCount(memberFeignService.commentCountByArticleId(article.getArticleId()));
         return R.ok().put("article", article);
     }
 

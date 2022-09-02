@@ -1,7 +1,5 @@
 package com.news.member.controller;
 
-import java.io.IOException;
-import java.text.SimpleDateFormat;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.Map;
@@ -103,9 +101,7 @@ public class MemberController {
      */
     @RequestMapping("/info/{memberId}")
     public MemberEntity info(@PathVariable("memberId") Long memberId){
-		MemberEntity member = memberService.getById(memberId);
-
-        return member;
+        return memberService.getById(memberId);
     }
 
     /**
