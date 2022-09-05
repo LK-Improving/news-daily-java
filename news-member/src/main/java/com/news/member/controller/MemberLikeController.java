@@ -1,6 +1,7 @@
 package com.news.member.controller;
 
 import java.util.Arrays;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -34,6 +35,20 @@ public class MemberLikeController {
     private MemberLikeService memberLikeService;
 
     /**
+     * 判断用户是否点赞该文章
+     */
+    @RequestMapping("/islike")
+    public R isLike(@RequestParam Map<String,Object> params){
+        Long articleId = (Long) params.get("articleId");
+        Long memberId = (Long) params.get("memberId");
+        QueryWrapper<MemberLikeEntity> queryWrapper = new QueryWrapper<MemberLikeEntity>()
+                .eq(articleId != null,"article_id",articleId)
+                .eq(memberId != null,"member_id",memberId);
+        MemberLikeEntity memberLike = memberLikeService.getOne(queryWrapper);
+        return R.ok().put("isLike",memberLike != null);
+    }
+
+    /**
      * 根据文章ID获取点赞数量
      */
     @RequestMapping("/count/{articleId}")
@@ -64,12 +79,28 @@ public class MemberLikeController {
 
         return R.ok().put("memberLike", memberLike);
     }
-
+    /**
+     * 删除
+     */
+    @RequestMapping("/delete")
+    public R delete(@RequestBody MemberLikeEntity memberLike){
+        QueryWrapper<MemberLikeEntity> queryWrapper = new QueryWrapper<MemberLikeEntity>()
+                .eq(memberLike.getArticleId()!= null,"article_id",memberLike.getArticleId())
+                .eq(memberLike.getMemberId()!= null,"member_id",memberLike.getMemberId());
+        memberLikeService.remove(queryWrapper);
+        return R.ok();
+    }
     /**
      * 保存
      */
     @RequestMapping("/save")
     public R save(@RequestBody MemberLikeEntity memberLike){
+        QueryWrapper<MemberLikeEntity> queryWrapper = new QueryWrapper<MemberLikeEntity>()
+                .eq(memberLike.getArticleId()!= null,"article_id",memberLike.getArticleId())
+                .eq(memberLike.getMemberId()!= null,"member_id",memberLike.getMemberId());
+        memberLikeService.remove(queryWrapper);
+        memberLike.setCreateTime(new Date());
+
 		memberLikeService.save(memberLike);
 
         return R.ok();
@@ -86,10 +117,10 @@ public class MemberLikeController {
     }
 
     /**
-     * 删除
+     * 根据ID删除
      */
-    @RequestMapping("/delete")
-    public R delete(@RequestBody Long[] likeIds){
+    @RequestMapping("/deletebyid")
+    public R deleteById(@RequestBody Long[] likeIds){
 		memberLikeService.removeByIds(Arrays.asList(likeIds));
 
         return R.ok();

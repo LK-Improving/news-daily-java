@@ -5,8 +5,10 @@ import com.news.article.entity.MemberCommentEntity;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
+import java.util.Map;
 
 @FeignClient(name = "news-member",path = "member")
 public interface MemberFeignService {
@@ -42,4 +44,5 @@ public interface MemberFeignService {
      */
     @RequestMapping("/like/count/{articleId}")
     Integer likeCountByArticleId(@PathVariable("articleId") Long articleId);
+
 }

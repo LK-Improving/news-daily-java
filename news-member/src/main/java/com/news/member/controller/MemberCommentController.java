@@ -1,6 +1,7 @@
 package com.news.member.controller;
 
 import java.util.Arrays;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -69,6 +70,10 @@ public class MemberCommentController {
     public R list(@RequestParam Map<String, Object> params){
         PageUtils page = memberCommentService.queryPage(params);
 
+        for(MemberCommentEntity memberComment:(List<MemberCommentEntity>)page.getList()){
+            MemberEntity member = memberService.getById(memberComment.getMemberId());
+            memberComment.setMember(member);
+        }
         return R.ok().put("page", page);
     }
 
@@ -88,6 +93,7 @@ public class MemberCommentController {
      */
     @RequestMapping("/save")
     public R save(@RequestBody MemberCommentEntity memberComment){
+        memberComment.setCreateTime(new Date());
 		memberCommentService.save(memberComment);
 
         return R.ok();

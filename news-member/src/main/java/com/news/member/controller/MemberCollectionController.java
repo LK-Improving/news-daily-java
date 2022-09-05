@@ -1,6 +1,7 @@
 package com.news.member.controller;
 
 import java.util.Arrays;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -32,6 +33,20 @@ public class MemberCollectionController {
     @Autowired
     private MemberCollectionService memberCollectionService;
 
+    /**
+     * 判断用户是否收藏过该文章
+     */
+    @RequestMapping("/iscollection")
+    public R isCollection(@RequestParam Map<String,Object> params){
+        Long articleId = (Long) params.get("articleId");
+        Long memberId = (Long) params.get("memberId");
+        QueryWrapper<MemberCollectionEntity> queryWrapper = new QueryWrapper<MemberCollectionEntity>()
+                .eq(articleId != null,"article_id",articleId)
+                .eq(memberId != null,"member_id",memberId);
+        MemberCollectionEntity memberCollection = memberCollectionService.getOne(queryWrapper);
+        return R.ok().put("isCollection",memberCollection != null);
+    }
+    
     /**
      * 根据文章ID获取收藏数量
      */
@@ -65,11 +80,28 @@ public class MemberCollectionController {
     }
 
     /**
+     * 删除
+     */
+    @RequestMapping("/delete")
+    public R delete(@RequestBody MemberCollectionEntity memberLike){
+        QueryWrapper<MemberCollectionEntity> queryWrapper = new QueryWrapper<MemberCollectionEntity>()
+                .eq(memberLike.getArticleId()!= null,"article_id",memberLike.getArticleId())
+                .eq(memberLike.getMemberId()!= null,"member_id",memberLike.getMemberId());
+        memberCollectionService.remove(queryWrapper);
+        return R.ok();
+    }
+    /**
      * 保存
      */
     @RequestMapping("/save")
-    public R save(@RequestBody MemberCollectionEntity memberCollection){
-		memberCollectionService.save(memberCollection);
+    public R save(@RequestBody MemberCollectionEntity memberLike){
+        QueryWrapper<MemberCollectionEntity> queryWrapper = new QueryWrapper<MemberCollectionEntity>()
+                .eq(memberLike.getArticleId()!= null,"article_id",memberLike.getArticleId())
+                .eq(memberLike.getMemberId()!= null,"member_id",memberLike.getMemberId());
+        memberCollectionService.remove(queryWrapper);
+        memberLike.setCreateTime(new Date());
+
+        memberCollectionService.save(memberLike);
 
         return R.ok();
     }
@@ -85,10 +117,10 @@ public class MemberCollectionController {
     }
 
     /**
-     * 删除
+     * 根据ID删除
      */
-    @RequestMapping("/delete")
-    public R delete(@RequestBody Long[] collectionIds){
+    @RequestMapping("/deletebyid")
+    public R deleteById(@RequestBody Long[] collectionIds){
 		memberCollectionService.removeByIds(Arrays.asList(collectionIds));
 
         return R.ok();

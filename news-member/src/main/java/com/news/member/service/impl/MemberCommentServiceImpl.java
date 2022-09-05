@@ -1,5 +1,6 @@
 package com.news.member.service.impl;
 
+import org.apache.commons.lang.StringUtils;
 import org.springframework.stereotype.Service;
 import java.util.Map;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -18,9 +19,11 @@ public class MemberCommentServiceImpl extends ServiceImpl<MemberCommentDao, Memb
 
     @Override
     public PageUtils queryPage(Map<String, Object> params) {
+        String articleId = (String) params.get("articleId");
         IPage<MemberCommentEntity> page = this.page(
                 new Query<MemberCommentEntity>().getPage(params),
                 new QueryWrapper<MemberCommentEntity>()
+                        .eq(StringUtils.isNotBlank(articleId),"article_id",articleId)
         );
 
         return new PageUtils(page);
