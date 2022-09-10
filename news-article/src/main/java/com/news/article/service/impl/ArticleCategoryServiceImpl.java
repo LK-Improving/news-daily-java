@@ -45,8 +45,8 @@ public class ArticleCategoryServiceImpl extends ServiceImpl<ArticleCategoryDao, 
         List<Map<String,Object>> categoryList = new ArrayList<>();
         for (ArticleCategoryEntity category : categoryEntityList) {
             Map<String,Object> map = new HashMap<>();
-            map.put("categoryId",category.getCatId());
-            map.put("categoryName",category.getCatName());
+            map.put("catId",category.getCatId());
+            map.put("catName",category.getCatName());
             categoryList.add(map);
         }
         return categoryList;

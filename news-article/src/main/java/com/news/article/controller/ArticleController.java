@@ -1,8 +1,6 @@
 package com.news.article.controller;
 
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 //import org.apache.shiro.authz.annotation.RequiresPermissions;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -14,6 +12,7 @@ import com.news.article.feign.RenrenFeignService;
 import com.news.article.service.ArticleCategoryService;
 import com.news.article.service.ArticleCategoryValueService;
 import com.news.article.service.ArticleImagesService;
+import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -26,7 +25,6 @@ import com.news.article.entity.ArticleEntity;
 import com.news.article.service.ArticleService;
 import com.news.common.utils.PageUtils;
 import com.news.common.utils.R;
-
 
 
 /**
@@ -49,15 +47,53 @@ public class ArticleController {
     private ArticleCategoryService articleCategoryService;
 
     @Autowired
+    private ArticleImagesService articleImagesService;
+
+    @Autowired
     private MemberFeignService memberFeignService;
+
+    /**
+     * 热搜榜
+     */
+    @RequestMapping("/hot")
+    public R hot(@RequestParam Map<String, Object> params) {
+        PageUtils page = articleService.queryHotPage(params);
+        page = articleService.setOtherParams(page);
+        return R.ok().put("page", page);
+    }
+
+    /**
+     * 关键字搜索
+     */
+    @RequestMapping("/search")
+    public R search(@RequestParam Map<String,Object> params) {
+        String key = (String) params.get("key");
+        if (StringUtils.isNotBlank(key)){
+            QueryWrapper<ArticleEntity> queryWrapper = new QueryWrapper<ArticleEntity>()
+                    .like(StringUtils.isNotBlank(key), "title", key)
+                    .last("limit 10");
+            List<ArticleEntity> articleList = articleService.getBaseMapper().selectList(queryWrapper);
+            List<Map<String, Object>> searchList = new ArrayList<>();
+            if (articleList != null) {
+                for (ArticleEntity article : articleList) {
+                    Map<String, Object> objectMap = new HashMap<>();
+                    objectMap.put("articleId", article.getArticleId());
+                    objectMap.put("title", article.getTitle());
+                    searchList.add(objectMap);
+                }
+            }
+            return R.ok().put("searchList", searchList);
+        }
+        return R.error("参数为空或无效");
+    }
 
     /**
      * 审核列表
      */
     @RequestMapping("/audit/list")
 //    @RequiresPermissions("article:article:list")
-    public R auditList(@RequestParam Map<String, Object> params){
-        params.put("isAudit",0);
+    public R auditList(@RequestParam Map<String, Object> params) {
+        params.put("isAudit", 0);
         PageUtils page = articleService.queryPage(params);
 
         page = articleService.setOtherParams(page);
@@ -70,7 +106,8 @@ public class ArticleController {
      */
     @RequestMapping("/list")
 //    @RequiresPermissions("article:article:list")
-    public R list(@RequestParam Map<String, Object> params){
+    public R list(@RequestParam Map<String, Object> params) {
+        params.put("isAudit", 1);
         PageUtils page = articleService.queryPage(params);
 
         page = articleService.setOtherParams(page);
@@ -83,11 +120,11 @@ public class ArticleController {
      */
     @RequestMapping("/chart")
 //    @RequiresPermissions("article:article:list")
-    public R chart(){
+    public R chart() {
         List<ArticleCategoryEntity> categoryEntityList = articleCategoryService.list();
-        for (ArticleCategoryEntity category : categoryEntityList){
+        for (ArticleCategoryEntity category : categoryEntityList) {
             QueryWrapper<ArticleCategoryValueEntity> queryWrapper = new QueryWrapper<ArticleCategoryValueEntity>()
-                    .eq("cat_id",category.getCatId());
+                    .eq("cat_id", category.getCatId());
             Integer count = articleCategoryValueService.getBaseMapper().selectCount(queryWrapper);
             category.setCount(count);
         }
@@ -101,8 +138,8 @@ public class ArticleController {
      */
     @RequestMapping("/info/{articleId}")
 //    @RequiresPermissions("article:article:info")
-    public R info(@PathVariable("articleId") Long articleId){
-		ArticleEntity article = articleService.getById(articleId);
+    public R info(@PathVariable("articleId") Long articleId) {
+        ArticleEntity article = articleService.getById(articleId);
         article = articleService.setMember(article);
         article = articleService.setArticleCategory(article);
         article = articleService.setArticleCoverList(article);
@@ -118,10 +155,32 @@ public class ArticleController {
      */
     @RequestMapping("/save")
 //    @RequiresPermissions("article:article:save")
-    public R save(@RequestBody ArticleEntity article){
-		articleService.save(article);
+    public R save(@RequestBody ArticleEntity article) {
+        article.setReadCount(0L);
+        article.setIsAudit(0);
+        article.setCreateTime(new Date());
+        if (articleService.save(article)){
+            List<ArticleCategoryValueEntity> valueEntityList = new ArrayList<>();
+            for (Map<String,Object> map:article.getCategoryList()){
+                ArticleCategoryValueEntity value = new ArticleCategoryValueEntity();
+                value.setArticleId(article.getArticleId());
+                value.setCatId((Integer) map.get("catId"));
+                value.setCreateTime(new Date());
+                valueEntityList.add(value);
+            }
+            List<ArticleImagesEntity> imagesEntityList = new ArrayList<>();
+            for (ArticleImagesEntity articleImages:article.getCoverList()){
+                articleImages.setArticleId(article.getArticleId());
+                articleImages.setDefaultImg(0);
+                articleImages.setImgSort(0);
+                imagesEntityList.add(articleImages);
+            }
+            articleCategoryValueService.saveBatch(valueEntityList);
+            articleImagesService.saveBatch(imagesEntityList);
+            return R.ok().put("article",article);
+        }
 
-        return R.ok();
+        return R.error();
     }
 
     /**
@@ -129,8 +188,8 @@ public class ArticleController {
      */
     @RequestMapping("/update")
 //    @RequiresPermissions("article:article:update")
-    public R update(@RequestBody ArticleEntity article){
-		articleService.updateById(article);
+    public R update(@RequestBody ArticleEntity article) {
+        articleService.updateById(article);
 
         return R.ok();
     }
@@ -140,9 +199,10 @@ public class ArticleController {
      */
     @RequestMapping("/delete")
 //    @RequiresPermissions("article:article:delete")
-    public R delete(@RequestBody Long[] articleIds){
-		articleService.removeByIds(Arrays.asList(articleIds));
-
+    public R delete(@RequestBody Long[] articleIds) {
+        articleService.removeByIds(Arrays.asList(articleIds));
+        articleImagesService.removeByIds(Arrays.asList(articleIds));
+        articleCategoryValueService.removeByIds(Arrays.asList(articleIds));
         return R.ok();
     }
 

@@ -8,6 +8,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import java.io.Serializable;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 import lombok.Data;
 
@@ -78,10 +79,11 @@ public class ArticleEntity implements Serializable {
 	private List<ArticleImagesEntity> coverList;
 
 	/**
-	 * 分类名
+	 * 分类
 	 */
 	@TableField(exist = false)
-	private String catName;
+	private List<Map<String,Object>> categoryList;
+
 	/**
 	 * 点赞数量
 	 */

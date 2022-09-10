@@ -10,6 +10,8 @@ import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -37,6 +39,9 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleDao, ArticleEntity> i
     @Autowired
     private MemberFeignService memberFeignService;
 
+    @Autowired
+    private ArticleDao articleDao;
+
     @Override
     public PageUtils queryPage(Map<String, Object> params) {
         String title = (String) params.get("title");
@@ -49,6 +54,17 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleDao, ArticleEntity> i
                         .like(StringUtils.isNotBlank(title),"title",title)
                         .eq(isAudit != null,"is_audit",isAudit)
                         .inSql(StringUtils.isNotBlank(catId) && !catId.equals("0") ,"article_id",sql)
+        );
+
+        return new PageUtils(page);
+    }
+
+    @Override
+    public PageUtils queryHotPage(Map<String, Object> params) {
+        IPage<ArticleEntity> page = this.page(
+                new Query<ArticleEntity>().getPage(params),
+                new QueryWrapper<ArticleEntity>()
+                        .orderByDesc("read_count")
         );
 
         return new PageUtils(page);
@@ -85,13 +101,19 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleDao, ArticleEntity> i
         articleCategoryValue.setArticleId(article.getArticleId());
         QueryWrapper<ArticleCategoryValueEntity> valueEntityQueryWrapper = new QueryWrapper<ArticleCategoryValueEntity>()
                 .eq("article_id",article.getArticleId());
-        ArticleCategoryValueEntity articleCategoryValueEntity = articleCategoryValueService.getOne(valueEntityQueryWrapper);
-        ArticleCategoryEntity category = new ArticleCategoryEntity();
-        QueryWrapper<ArticleCategoryEntity> categoryEntityQueryWrapper = new QueryWrapper<ArticleCategoryEntity>()
-                .eq("cat_id",articleCategoryValueEntity.getCatId())
-                .eq("show_status",1);
-        ArticleCategoryEntity articleCategoryEntity = articleCategoryService.getOne(categoryEntityQueryWrapper);
-        article.setCatName(articleCategoryEntity.getCatName());
+        List<ArticleCategoryValueEntity> valueEntityList = articleCategoryValueService.list(valueEntityQueryWrapper);
+        List<Map<String,Object>> categoryList = new ArrayList<>();
+        for (ArticleCategoryValueEntity value:valueEntityList){
+            QueryWrapper<ArticleCategoryEntity> categoryEntityQueryWrapper = new QueryWrapper<ArticleCategoryEntity>()
+                    .eq("cat_id",value.getCatId())
+                    .eq("show_status",1);
+            ArticleCategoryEntity category = articleCategoryService.getOne(categoryEntityQueryWrapper);
+            Map<String,Object> map = new HashMap<>();
+            map.put("catId",category.getCatId());
+            map.put("catName",category.getCatName());
+            categoryList.add(map);
+        }
+        article.setCategoryList(categoryList);
         return article;
     }
     // 设置文章封面

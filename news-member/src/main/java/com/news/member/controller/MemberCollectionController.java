@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -38,11 +39,11 @@ public class MemberCollectionController {
      */
     @RequestMapping("/iscollection")
     public R isCollection(@RequestParam Map<String,Object> params){
-        Long articleId = (Long) params.get("articleId");
-        Long memberId = (Long) params.get("memberId");
+        String articleId = (String) params.get("articleId");
+        String memberId = (String) params.get("memberId");
         QueryWrapper<MemberCollectionEntity> queryWrapper = new QueryWrapper<MemberCollectionEntity>()
-                .eq(articleId != null,"article_id",articleId)
-                .eq(memberId != null,"member_id",memberId);
+                .eq(StringUtils.isNotBlank(articleId),"article_id",articleId)
+                .eq(StringUtils.isNotBlank(memberId),"member_id",memberId);
         MemberCollectionEntity memberCollection = memberCollectionService.getOne(queryWrapper);
         return R.ok().put("isCollection",memberCollection != null);
     }
