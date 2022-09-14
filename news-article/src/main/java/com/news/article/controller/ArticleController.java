@@ -1,12 +1,11 @@
 package com.news.article.controller;
 
+import java.text.ParseException;
 import java.util.*;
 
 //import org.apache.shiro.authz.annotation.RequiresPermissions;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.news.article.entity.ArticleCategoryEntity;
-import com.news.article.entity.ArticleCategoryValueEntity;
-import com.news.article.entity.ArticleImagesEntity;
+import com.news.article.entity.*;
 import com.news.article.feign.MemberFeignService;
 import com.news.article.feign.RenrenFeignService;
 import com.news.article.service.ArticleCategoryService;
@@ -14,14 +13,12 @@ import com.news.article.service.ArticleCategoryValueService;
 import com.news.article.service.ArticleImagesService;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.news.article.entity.ArticleEntity;
 import com.news.article.service.ArticleService;
 import com.news.common.utils.PageUtils;
 import com.news.common.utils.R;
@@ -155,7 +152,7 @@ public class ArticleController {
      */
     @RequestMapping("/save")
 //    @RequiresPermissions("article:article:save")
-    public R save(@RequestBody ArticleEntity article) {
+    public R save(@RequestBody ArticleEntity article) throws ParseException {
         article.setReadCount(0L);
         article.setIsAudit(0);
         article.setCreateTime(new Date());
@@ -175,8 +172,26 @@ public class ArticleController {
                 articleImages.setImgSort(0);
                 imagesEntityList.add(articleImages);
             }
+            // 添加文章分类
             articleCategoryValueService.saveBatch(valueEntityList);
+            // 添加文章封面
             articleImagesService.saveBatch(imagesEntityList);
+            Map<String,Object> params = new HashMap<>();
+            params.put("attentionId",article.getAuthorId());
+            // 获取所有粉丝
+            R r = memberFeignService.attentionAll(params);
+            if (r != null){
+                List<Map<String,Object>> list = (List<Map<String, Object>>) r.get("list");
+                for (Map<String,Object> map:list){
+                    MemberAttentionEntity attention = new MemberAttentionEntity();
+                    attention.setMemberId(Long.valueOf((String) map.get("memberId")));
+                    attention.setAttentionId(Long.valueOf((String) map.get("attentionId")));
+                    // 添加观察者
+                    article.addObserver(attention);
+                }
+                // 发布
+                article.publish(memberFeignService);
+            }
             return R.ok().put("article",article);
         }
 

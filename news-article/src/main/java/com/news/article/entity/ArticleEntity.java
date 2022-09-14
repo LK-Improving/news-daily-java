@@ -1,5 +1,6 @@
 package com.news.article.entity;
 
+import com.alibaba.nacos.common.utils.Observable;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -10,7 +11,10 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
+import com.news.article.feign.MemberFeignService;
 import lombok.Data;
+
+
 
 /**
  * 发布的文章
@@ -20,8 +24,8 @@ import lombok.Data;
  * @date 2022-07-27 17:32:20
  */
 @Data
-@TableName("article")
-public class ArticleEntity implements Serializable {
+@TableName(value = "article",excludeProperty = {"observerCnt","alreadyAddObserver"})
+public class ArticleEntity extends Observable implements Serializable {
 	private static final long serialVersionUID = 1L;
 
 	/**
@@ -104,4 +108,10 @@ public class ArticleEntity implements Serializable {
 	 */
 	@TableField(exist = false)
 	private List<MemberCommentEntity> commentList;
+
+	// 发布文章是通知关注用户
+	public void publish(MemberFeignService memberFeignService){
+		super.setChanged();
+		super.notifyObservers(memberFeignService);
+	}
 }

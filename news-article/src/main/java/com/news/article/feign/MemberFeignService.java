@@ -2,8 +2,11 @@ package com.news.article.feign;
 
 import com.news.article.entity.MemberEntity;
 import com.news.article.entity.MemberCommentEntity;
+import com.news.article.entity.MemberNotifyEntity;
+import com.news.common.utils.R;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -45,4 +48,15 @@ public interface MemberFeignService {
     @RequestMapping("/like/count/{articleId}")
     Integer likeCountByArticleId(@PathVariable("articleId") Long articleId);
 
+    /**
+     * 查询所有关注/粉丝
+     */
+    @RequestMapping("/attention/all")
+    R attentionAll(@RequestParam Map<String, Object> params);
+
+    /**
+     * 通知更新
+     */
+    @RequestMapping("/notify/save")
+    boolean saveNotify(@RequestBody MemberNotifyEntity memberNotify);
 }

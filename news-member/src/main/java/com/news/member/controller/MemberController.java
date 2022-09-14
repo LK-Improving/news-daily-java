@@ -121,7 +121,7 @@ public class MemberController {
     public R update(@RequestBody MemberEntity member){
 		memberService.updateById(member);
 
-        return R.ok();
+        return R.ok().put("member",member);
     }
 
     /**
