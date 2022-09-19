@@ -1,8 +1,9 @@
 package com.news.member.controller;
 
-import java.util.Arrays;
-import java.util.Map;
+import java.util.*;
 
+import com.news.member.entity.MemberLikeEntity;
+import com.news.member.feign.ArticleFeignService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -25,10 +26,34 @@ import com.news.common.utils.R;
  * @date 2022-09-12 16:08:47
  */
 @RestController
-@RequestMapping("member/memberhistory")
+@RequestMapping("member/history")
 public class MemberHistoryController {
     @Autowired
     private MemberHistoryService memberHistoryService;
+
+    @Autowired
+    private ArticleFeignService articleFeignService;
+
+    /**
+     * 用户浏览历史
+     */
+    @RequestMapping("/article")
+    public R historyArticle(@RequestParam Map<String, Object> params){
+        PageUtils page = memberHistoryService.queryPage(params);
+        String memberId = (String) params.get("memberId");
+        if (page.getList().size() > 0){
+            List<Object> list = new ArrayList<>();
+            for (int i = 0; i < page.getList().size(); i++) {
+                MemberHistoryEntity memberHistory = (MemberHistoryEntity) page.getList().get(i);
+                Map<String, Object> params2 = new HashMap<>();
+                params2.put("articleId", memberHistory.getArticleId());
+                params2.put("memberId", memberId);
+                list.add(articleFeignService.info(params2).get("article"));
+            }
+            page.setList(list);
+        }
+        return R.ok().put("page",page);
+    }
 
     /**
      * 列表

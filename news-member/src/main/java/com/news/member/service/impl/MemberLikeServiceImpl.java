@@ -1,5 +1,6 @@
 package com.news.member.service.impl;
 
+import org.apache.commons.lang.StringUtils;
 import org.springframework.stereotype.Service;
 import java.util.Map;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -18,9 +19,11 @@ public class MemberLikeServiceImpl extends ServiceImpl<MemberLikeDao, MemberLike
 
     @Override
     public PageUtils queryPage(Map<String, Object> params) {
+        String memberId = (String) params.get("memberId");
         IPage<MemberLikeEntity> page = this.page(
                 new Query<MemberLikeEntity>().getPage(params),
                 new QueryWrapper<MemberLikeEntity>()
+                        .eq(StringUtils.isNotBlank(memberId),"member_id",memberId)
         );
 
         return new PageUtils(page);

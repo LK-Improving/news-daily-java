@@ -1,6 +1,5 @@
 package com.news.member.entity;
 
-import com.alibaba.nacos.common.utils.Observable;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 
@@ -9,15 +8,15 @@ import java.util.Date;
 import lombok.Data;
 
 /**
- * 会员关注
+ * 会员订阅
  * 
  * @author lk
  * @email 18569641151@163.com
- * @date 2022-09-12 16:08:47
+ * @date 2022-09-17 09:58:19
  */
 @Data
-@TableName("member_attention")
-public class MemberAttentionEntity implements Serializable {
+@TableName("member_subscribe")
+public class MemberSubscribeEntity implements Serializable {
 	private static final long serialVersionUID = 1L;
 
 	/**
@@ -26,9 +25,9 @@ public class MemberAttentionEntity implements Serializable {
 	@TableId
 	private Long id;
 	/**
-	 * 被关注的会员id
+	 * 订阅id
 	 */
-	private Long attentionId;
+	private Long subscribeId;
 	/**
 	 * 会员id
 	 */

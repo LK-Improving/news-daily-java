@@ -7,7 +7,6 @@ import java.util.*;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.news.article.entity.*;
 import com.news.article.feign.MemberFeignService;
-import com.news.article.feign.RenrenFeignService;
 import com.news.article.service.ArticleCategoryService;
 import com.news.article.service.ArticleCategoryValueService;
 import com.news.article.service.ArticleImagesService;
@@ -55,7 +54,12 @@ public class ArticleController {
     @RequestMapping("/hot")
     public R hot(@RequestParam Map<String, Object> params) {
         PageUtils page = articleService.queryHotPage(params);
-        page = articleService.setOtherParams(page);
+        if (page.getList().size() > 0){
+            for (int i = 0; i < page.getList().size(); i++) {
+                ArticleEntity article = (ArticleEntity) page.getList().get(i);
+                articleService.setOtherParams(article, null);
+            }
+        }
         return R.ok().put("page", page);
     }
 
@@ -92,9 +96,12 @@ public class ArticleController {
     public R auditList(@RequestParam Map<String, Object> params) {
         params.put("isAudit", 0);
         PageUtils page = articleService.queryPage(params);
-
-        page = articleService.setOtherParams(page);
-
+        if (page.getList().size() > 0){
+            for (int i = 0; i < page.getList().size(); i++) {
+                ArticleEntity article = (ArticleEntity) page.getList().get(i);
+                articleService.setOtherParams(article, null);
+            }
+        }
         return R.ok().put("page", page);
     }
 
@@ -106,8 +113,13 @@ public class ArticleController {
     public R list(@RequestParam Map<String, Object> params) {
         params.put("isAudit", 1);
         PageUtils page = articleService.queryPage(params);
-
-        page = articleService.setOtherParams(page);
+        String memberId = (String) params.get("memberId");
+        if (page.getList().size() > 0){
+            for (int i = 0; i < page.getList().size(); i++) {
+                ArticleEntity article = (ArticleEntity) page.getList().get(i);
+                articleService.setOtherParams(article, memberId);
+            }
+        }
 
         return R.ok().put("page", page);
     }
@@ -133,17 +145,13 @@ public class ArticleController {
     /**
      * 信息
      */
-    @RequestMapping("/info/{articleId}")
-//    @RequiresPermissions("article:article:info")
-    public R info(@PathVariable("articleId") Long articleId) {
+    @RequestMapping("/info")
+    public R info(@RequestParam Map<String, Object> params) {
+        String articleId = (String) params.get("articleId");
+        String memberId =(String) params.get("memberId");
         ArticleEntity article = articleService.getById(articleId);
-        article = articleService.setMember(article);
-        article = articleService.setArticleCategory(article);
-        article = articleService.setArticleCoverList(article);
 
-        article.setLikeCount(memberFeignService.likeCountByArticleId(article.getArticleId()));
-        article.setCollectionCount(memberFeignService.collectionCountByArticleId(article.getArticleId()));
-        article.setCommentCount(memberFeignService.commentCountByArticleId(article.getArticleId()));
+        articleService.setOtherParams(article, memberId);
         return R.ok().put("article", article);
     }
 
@@ -152,7 +160,7 @@ public class ArticleController {
      */
     @RequestMapping("/save")
 //    @RequiresPermissions("article:article:save")
-    public R save(@RequestBody ArticleEntity article) throws ParseException {
+    public R save(@RequestBody ArticleEntity article)  {
         article.setReadCount(0L);
         article.setIsAudit(0);
         article.setCreateTime(new Date());
@@ -177,17 +185,17 @@ public class ArticleController {
             // 添加文章封面
             articleImagesService.saveBatch(imagesEntityList);
             Map<String,Object> params = new HashMap<>();
-            params.put("attentionId",article.getAuthorId());
+            params.put("subscribeId",article.getAuthorId());
             // 获取所有粉丝
-            R r = memberFeignService.attentionAll(params);
+            R r = memberFeignService.subscribeAll(params);
             if (r != null){
                 List<Map<String,Object>> list = (List<Map<String, Object>>) r.get("list");
                 for (Map<String,Object> map:list){
-                    MemberAttentionEntity attention = new MemberAttentionEntity();
-                    attention.setMemberId(Long.valueOf((String) map.get("memberId")));
-                    attention.setAttentionId(Long.valueOf((String) map.get("attentionId")));
+                    MemberSubscribeEntity subscribe= new MemberSubscribeEntity();
+                    subscribe.setMemberId(Long.valueOf((String) map.get("memberId")));
+                    subscribe.setSubscribeId(Long.valueOf((String) map.get("subscribeId")));
                     // 添加观察者
-                    article.addObserver(attention);
+                    article.addObserver(subscribe);
                 }
                 // 发布
                 article.publish(memberFeignService);

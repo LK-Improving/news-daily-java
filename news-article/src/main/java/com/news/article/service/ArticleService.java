@@ -19,7 +19,8 @@ public interface ArticleService extends IService<ArticleEntity> {
 
     PageUtils queryHotPage(Map<String, Object> params);
 
-    PageUtils setOtherParams(PageUtils page);
+    // 添加参数
+    ArticleEntity setOtherParams(ArticleEntity article, String memberId);
 
     ArticleEntity setArticleCategory(ArticleEntity article);
 

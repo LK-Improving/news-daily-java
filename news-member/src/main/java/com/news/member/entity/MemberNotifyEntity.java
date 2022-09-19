@@ -2,6 +2,7 @@ package com.news.member.entity;
 
 import com.alibaba.nacos.common.utils.Observable;
 import com.alibaba.nacos.common.utils.Observer;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 
@@ -22,14 +23,14 @@ public class MemberNotifyEntity implements Serializable {
 	private static final long serialVersionUID = 1L;
 
 	/**
-	 * 关注d
+	 * 通知id
 	 */
 	@TableId
 	private Long id;
 	/**
-	 * 被关注的会员id
+	 * 订阅id
 	 */
-	private Long attentionId;
+	private Long subscribeId;
 	/**
 	 * 会员id
 	 */
@@ -46,4 +47,9 @@ public class MemberNotifyEntity implements Serializable {
 	 * 创建时间
 	 */
 	private Date createTime;
+	/**
+	 * 主题对象信息
+	 */
+	@TableField(exist = false)
+	private MemberEntity subscribeInfo;
 }

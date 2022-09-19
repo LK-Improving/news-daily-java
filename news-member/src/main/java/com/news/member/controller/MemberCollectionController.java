@@ -1,11 +1,11 @@
 package com.news.member.controller;
 
-import java.util.Arrays;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.news.member.entity.MemberCommentEntity;
+import com.news.member.entity.MemberLikeEntity;
+import com.news.member.feign.ArticleFeignService;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -34,18 +34,41 @@ public class MemberCollectionController {
     @Autowired
     private MemberCollectionService memberCollectionService;
 
+    @Autowired
+    private ArticleFeignService articleFeignService;
+
     /**
-     * 判断用户是否收藏过该文章
+     * 用户收藏的文章
      */
-    @RequestMapping("/iscollection")
-    public R isCollection(@RequestParam Map<String,Object> params){
+    @RequestMapping("/article")
+    public R collectionArticle(@RequestParam Map<String, Object> params){
+        PageUtils page = memberCollectionService.queryPage(params);
+        String memberId = (String) params.get("memberId");
+        if (page.getList().size() > 0){
+            List<Object> list = new ArrayList<>();
+            for (int i = 0; i < page.getList().size(); i++) {
+                MemberCollectionEntity memberCollection = (MemberCollectionEntity) page.getList().get(i);
+                Map<String, Object> params2 = new HashMap<>();
+                params2.put("articleId", memberCollection.getArticleId());
+                params2.put("memberId", memberId);
+                list.add(articleFeignService.info(params2).get("article"));
+            }
+            page.setList(list);
+        }
+        return R.ok().put("page",page);
+    }
+
+    /**
+     * 查询是否收藏
+     */
+    @RequestMapping("/select")
+    public Integer isCollection(@RequestParam Map<String,Object> params){
         String articleId = (String) params.get("articleId");
         String memberId = (String) params.get("memberId");
         QueryWrapper<MemberCollectionEntity> queryWrapper = new QueryWrapper<MemberCollectionEntity>()
                 .eq(StringUtils.isNotBlank(articleId),"article_id",articleId)
                 .eq(StringUtils.isNotBlank(memberId),"member_id",memberId);
-        MemberCollectionEntity memberCollection = memberCollectionService.getOne(queryWrapper);
-        return R.ok().put("isCollection",memberCollection != null);
+        return memberCollectionService.count(queryWrapper);
     }
     
     /**

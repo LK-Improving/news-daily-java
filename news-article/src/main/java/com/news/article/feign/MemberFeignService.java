@@ -51,12 +51,30 @@ public interface MemberFeignService {
     /**
      * 查询所有关注/粉丝
      */
-    @RequestMapping("/attention/all")
-    R attentionAll(@RequestParam Map<String, Object> params);
+    @RequestMapping("/subscribe/all")
+    R subscribeAll(@RequestParam Map<String, Object> params);
 
     /**
      * 通知更新
      */
     @RequestMapping("/notify/save")
     boolean saveNotify(@RequestBody MemberNotifyEntity memberNotify);
+
+    /**
+     * 查询是否点赞
+     */
+    @RequestMapping("/like/select")
+    Integer isLike(@RequestParam Map<String,Object> params);
+
+    /**
+     * 查询是否收藏
+     */
+    @RequestMapping("/collection/select")
+    Integer isCollection(@RequestParam Map<String,Object> params);
+
+    /**
+     * 查询是否关注
+     */
+    @RequestMapping("/subscribe/select")
+    Integer isSubscribe(@RequestParam Map<String, Object> params);
 }

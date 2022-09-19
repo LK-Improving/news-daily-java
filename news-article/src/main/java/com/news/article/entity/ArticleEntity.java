@@ -87,7 +87,21 @@ public class ArticleEntity extends Observable implements Serializable {
 	 */
 	@TableField(exist = false)
 	private List<Map<String,Object>> categoryList;
-
+	/**
+	 * 是否点赞
+	 */
+	@TableField(exist = false)
+	private Integer isLike;
+	/**
+	 * 是否收藏
+	 */
+	@TableField(exist = false)
+	private Integer isCollection;
+	/**
+	 * 是否关注
+	 */
+	@TableField(exist = false)
+	private Integer isSubscribe;
 	/**
 	 * 点赞数量
 	 */
@@ -103,13 +117,14 @@ public class ArticleEntity extends Observable implements Serializable {
 	 */
 	@TableField(exist = false)
 	private Integer commentCount;
+
 	/**
 	 * 评论List
 	 */
 	@TableField(exist = false)
 	private List<MemberCommentEntity> commentList;
 
-	// 发布文章是通知关注用户
+	// 发布文章自动通知关注用户
 	public void publish(MemberFeignService memberFeignService){
 		super.setChanged();
 		super.notifyObservers(memberFeignService);

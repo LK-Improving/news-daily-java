@@ -42,6 +42,10 @@ public class MemberCommentEntity implements Serializable {
 	 */
 	private String content;
 
+	// 文章
+	@TableField(exist = false)
+	private Object article;
+
 	/**
 	 * 评论内容
 	 */

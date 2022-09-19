@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -39,9 +40,6 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleDao, ArticleEntity> i
     @Autowired
     private MemberFeignService memberFeignService;
 
-    @Autowired
-    private ArticleDao articleDao;
-
     @Override
     public PageUtils queryPage(Map<String, Object> params) {
         String title = (String) params.get("title");
@@ -51,9 +49,9 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleDao, ArticleEntity> i
         IPage<ArticleEntity> page = this.page(
                 new Query<ArticleEntity>().getPage(params),
                 new QueryWrapper<ArticleEntity>()
-                        .like(StringUtils.isNotBlank(title),"title",title)
-                        .eq(isAudit != null,"is_audit",isAudit)
-                        .inSql(StringUtils.isNotBlank(catId) && !catId.equals("0") ,"article_id",sql)
+                        .like(StringUtils.isNotBlank(title), "title", title)
+                        .eq(isAudit != null, "is_audit", isAudit)
+                        .inSql(StringUtils.isNotBlank(catId) && !catId.equals("0"), "article_id", sql)
         );
 
         return new PageUtils(page);
@@ -72,26 +70,32 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleDao, ArticleEntity> i
 
     // 添加参数
     @Override
-    public PageUtils setOtherParams(PageUtils page) {
-        if (page.getList().size() <= 0){
-            return page;
+    public ArticleEntity setOtherParams(ArticleEntity article, String memberId) {
+        // 文章分类
+        article = setArticleCategory(article);
+        // 文章封面
+        article = setArticleCoverList(article);
+        // 会员信息
+        article = setMember(article);
+        Map<String, Object> params = new HashMap<>();
+        if(StringUtils.isNotBlank(memberId)){
+            params.put("subscribeId", article.getMember().getMemberId());
+            params.put("memberId", memberId);
+            params.put("articleId", article.getArticleId());
+            // 是否点赞
+            article.setIsLike(memberFeignService.isLike(params));
+            // 是否收藏
+            article.setIsCollection(memberFeignService.isCollection(params));
+            // 是否关注
+            article.setIsSubscribe(memberFeignService.isSubscribe(params));
         }
-        for (int i = 0; i < page.getList().size(); i++) {
-            ArticleEntity article = (ArticleEntity) page.getList().get(i);
-            // 文章分类
-            article = setArticleCategory(article);
-            // 文章封面
-            article = setArticleCoverList(article);
-            // 会员信息
-            article = setMember(article);
-            // 点赞数量
-            article.setLikeCount(memberFeignService.likeCountByArticleId(article.getArticleId()));
-            // 收藏数量
-            article.setCollectionCount(memberFeignService.collectionCountByArticleId(article.getArticleId()));
-            // 评论数量
-            article.setCommentCount(memberFeignService.commentCountByArticleId(article.getArticleId()));
-        }
-        return page;
+        // 点赞数量
+        article.setLikeCount(memberFeignService.likeCountByArticleId(article.getArticleId()));
+        // 收藏数量
+        article.setCollectionCount(memberFeignService.collectionCountByArticleId(article.getArticleId()));
+        // 评论数量
+        article.setCommentCount(memberFeignService.commentCountByArticleId(article.getArticleId()));
+        return article;
     }
 
     // 设置文章分类
@@ -100,27 +104,28 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleDao, ArticleEntity> i
         ArticleCategoryValueEntity articleCategoryValue = new ArticleCategoryValueEntity();
         articleCategoryValue.setArticleId(article.getArticleId());
         QueryWrapper<ArticleCategoryValueEntity> valueEntityQueryWrapper = new QueryWrapper<ArticleCategoryValueEntity>()
-                .eq("article_id",article.getArticleId());
+                .eq("article_id", article.getArticleId());
         List<ArticleCategoryValueEntity> valueEntityList = articleCategoryValueService.list(valueEntityQueryWrapper);
-        List<Map<String,Object>> categoryList = new ArrayList<>();
-        for (ArticleCategoryValueEntity value:valueEntityList){
+        List<Map<String, Object>> categoryList = new ArrayList<>();
+        for (ArticleCategoryValueEntity value : valueEntityList) {
             QueryWrapper<ArticleCategoryEntity> categoryEntityQueryWrapper = new QueryWrapper<ArticleCategoryEntity>()
-                    .eq("cat_id",value.getCatId())
-                    .eq("show_status",1);
+                    .eq("cat_id", value.getCatId())
+                    .eq("show_status", 1);
             ArticleCategoryEntity category = articleCategoryService.getOne(categoryEntityQueryWrapper);
-            Map<String,Object> map = new HashMap<>();
-            map.put("catId",category.getCatId());
-            map.put("catName",category.getCatName());
+            Map<String, Object> map = new HashMap<>();
+            map.put("catId", category.getCatId());
+            map.put("catName", category.getCatName());
             categoryList.add(map);
         }
         article.setCategoryList(categoryList);
         return article;
     }
+
     // 设置文章封面
     @Override
     public ArticleEntity setArticleCoverList(ArticleEntity article) {
         QueryWrapper<ArticleImagesEntity> imagesEntityQueryWrapper = new QueryWrapper<ArticleImagesEntity>()
-                .eq("article_id",article.getArticleId());
+                .eq("article_id", article.getArticleId());
         List<ArticleImagesEntity> imagesEntityList = articleImagesService.list(imagesEntityQueryWrapper);
         article.setCoverList(imagesEntityList);
         return article;
@@ -129,7 +134,7 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleDao, ArticleEntity> i
     // 设置会员信息
     @Override
     public ArticleEntity setMember(ArticleEntity article) {
-        MemberEntity member =  memberFeignService.info(article.getAuthorId());
+        MemberEntity member = memberFeignService.info(article.getAuthorId());
         article.setMember(member);
         return article;
     }

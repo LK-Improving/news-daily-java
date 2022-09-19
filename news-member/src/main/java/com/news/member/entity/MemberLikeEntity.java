@@ -1,10 +1,13 @@
 package com.news.member.entity;
 
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 
 import java.io.Serializable;
 import java.util.Date;
+import java.util.Map;
+
 import lombok.Data;
 
 /**
@@ -36,5 +39,4 @@ public class MemberLikeEntity implements Serializable {
 	 * 点赞时间
 	 */
 	private Date createTime;
-
 }

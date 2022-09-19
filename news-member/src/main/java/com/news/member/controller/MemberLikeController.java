@@ -1,12 +1,10 @@
 package com.news.member.controller;
 
-import java.util.Arrays;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.news.member.entity.MemberCollectionEntity;
+import com.news.member.feign.ArticleFeignService;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -35,18 +33,41 @@ public class MemberLikeController {
     @Autowired
     private MemberLikeService memberLikeService;
 
+    @Autowired
+    private ArticleFeignService articleFeignService;
+
     /**
-     * 判断用户是否点赞该文章
+     * 用户点赞的文章
      */
-    @RequestMapping("/islike")
-    public R isLike(@RequestParam Map<String,Object> params){
+    @RequestMapping("/article")
+    public R likeArticle(@RequestParam Map<String, Object> params){
+        PageUtils page = memberLikeService.queryPage(params);
+        String memberId = (String) params.get("memberId");
+        if (page.getList().size() > 0){
+            List<Object> list = new ArrayList<>();
+            for (int i = 0; i < page.getList().size(); i++) {
+                MemberLikeEntity memberLike = (MemberLikeEntity) page.getList().get(i);
+                Map<String, Object> params2 = new HashMap<>();
+                params2.put("articleId", memberLike.getArticleId());
+                params2.put("memberId", memberId);
+                list.add(articleFeignService.info(params2).get("article"));
+            }
+            page.setList(list);
+        }
+        return R.ok().put("page",page);
+    }
+
+    /**
+     * 查询是否点赞
+     */
+    @RequestMapping("/select")
+    public Integer isLike(@RequestParam Map<String,Object> params){
         String articleId = (String) params.get("articleId");
         String memberId = (String) params.get("memberId");
         QueryWrapper<MemberLikeEntity> queryWrapper = new QueryWrapper<MemberLikeEntity>()
                 .eq(StringUtils.isNotBlank(articleId),"article_id",articleId)
                 .eq(StringUtils.isNotBlank(memberId),"member_id",memberId);
-        MemberLikeEntity memberLike = memberLikeService.getOne(queryWrapper);
-        return R.ok().put("isLike",memberLike != null);
+        return memberLikeService.count(queryWrapper);
     }
 
     /**
@@ -57,7 +78,7 @@ public class MemberLikeController {
         QueryWrapper<MemberLikeEntity> queryWrapper = new QueryWrapper<MemberLikeEntity>()
                 .eq(articleId != null,"article_id",articleId);
 
-        return memberLikeService.getBaseMapper().selectCount(queryWrapper);
+        return memberLikeService.count(queryWrapper);
     }
 
     /**

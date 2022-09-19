@@ -2,27 +2,24 @@ package com.news.article.entity;
 
 import com.alibaba.nacos.common.utils.Observable;
 import com.alibaba.nacos.common.utils.Observer;
-import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.news.article.feign.MemberFeignService;
 import lombok.Data;
-import org.springframework.beans.factory.annotation.Autowired;
 
-import javax.annotation.Resource;
 import java.io.Serializable;
 import java.util.Date;
 
 /**
- * 会员关注
+ * 会员订阅
  * 
  * @author lk
  * @email 18569641151@163.com
- * @date 2022-09-12 16:08:47
+ * @date 2022-09-17 09:58:19
  */
 @Data
-@TableName("member_attention")
-public class MemberAttentionEntity implements Serializable, Observer {
+@TableName("member_subscribe")
+public class MemberSubscribeEntity implements Serializable, Observer {
 	private static final long serialVersionUID = 1L;
 
 	/**
@@ -31,9 +28,9 @@ public class MemberAttentionEntity implements Serializable, Observer {
 	@TableId
 	private Long id;
 	/**
-	 * 被关注的会员id
+	 * 订阅id
 	 */
-	private Long attentionId;
+	private Long subscribeId;
 	/**
 	 * 会员id
 	 */
@@ -53,7 +50,7 @@ public class MemberAttentionEntity implements Serializable, Observer {
 	public void update(Observable observable, Object o) {
 		MemberNotifyEntity memberNotify = new MemberNotifyEntity();
 		memberNotify.setMemberId(this.memberId);
-		memberNotify.setAttentionId(this.attentionId);
+		memberNotify.setAttentionId(this.subscribeId);
 		memberNotify.setArticleId(((ArticleEntity)observable).getArticleId());
 		memberNotify.setCreateTime(new Date());
 		memberNotify.setStatus(0);
